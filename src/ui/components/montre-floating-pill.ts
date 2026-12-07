@@ -3,11 +3,13 @@ import { customElement } from 'lit/decorators.js';
 import { StoreController } from '../controllers/store';
 import { $activeDeck } from '../stores/deck';
 import { $currentSlideIndex, nextSlide, prevSlide, setCurrentSlideIndex } from '../stores/navigation';
+import { $isHudCollapsed } from '../stores/hud';
 
 @customElement('montre-floating-pill')
 export class MontreFloatingPill extends LitElement {
   public deckCtrl = new StoreController(this, $activeDeck);
   public navCtrl = new StoreController(this, $currentSlideIndex);
+  public hudCtrl = new StoreController(this, $isHudCollapsed);
 
   createRenderRoot() {
     return this;
@@ -24,12 +26,13 @@ export class MontreFloatingPill extends LitElement {
   render() {
     const deck = this.deckCtrl.value;
     const current = this.navCtrl.value;
+    const isCollapsed = this.hudCtrl.value;
     const total = Math.max(1, deck.totalSlides);
     const formattedCurrent = String(current).padStart(2, '0');
     const formattedTotal = String(total).padStart(2, '0');
 
     return html`
-      <footer class="deck-controls-floating">
+      <footer class="deck-controls-floating ${isCollapsed ? 'is-collapsed' : ''}">
         <button
           class="floating-nav-btn"
           @click=${prevSlide}

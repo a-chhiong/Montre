@@ -44,7 +44,7 @@ export class TouchSwipeController implements ReactiveController {
       // Ensure horizontal swipe is dominant over vertical scrolling
       if (Math.abs(deltaX) >= 45 && Math.abs(deltaX) > Math.abs(deltaY) * 1.3 && deltaTime < 800) {
         const target = e.target as HTMLElement | null;
-        if (target && (target.tagName === 'INPUT' || target.closest('input, button, .deck-controls-floating'))) {
+        if (target && (target.tagName === 'INPUT' || target.closest('input, button, .floating-pill, .deck-controls-floating'))) {
           return;
         }
 

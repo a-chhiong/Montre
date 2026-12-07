@@ -1,69 +1,171 @@
 /* ============================================================
-   TOP HEADER NAV
+   FLOATING TOP HEADER ISLANDS
    ============================================================ */
 header.deck-nav {
-  height: 56px;
-  padding: 0 24px;
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 12px));
+  left: 16px;
+  right: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  background: var(--bg-header);
-  border-bottom: 1px solid var(--border-color);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  gap: 12px;
   z-index: 1000;
-  flex-shrink: 0;
+  pointer-events: none;
   box-sizing: border-box;
 }
 
-.brand-section {
-  display: flex;
+.floating-pill {
+  pointer-events: auto;
+  height: 36px;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: -0.2px;
+  background: var(--bg-header);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-pill);
+  transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.floating-pill:hover {
+  border-color: var(--border-focus);
+}
+
+.nav-brand-pill {
+  padding: 0 6px 0 8px;
+  gap: 2px;
+}
+
+.brand-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 4px;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
   color: var(--text-main);
-  min-width: 0;
-  flex: 1;
-}
-
-.brand-title {
+  font-family: inherit;
   cursor: pointer;
-  font-weight: 800;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-  flex: 0 1 auto;
+  transition: color 0.15s ease;
 }
 
+.brand-home-btn:hover .brand-title {
+  color: var(--accent-blue);
+}
 
-.header-tools {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.brand-logo-svg {
+  color: var(--accent-blue);
   flex-shrink: 0;
 }
 
-.tool-btn.highlight-btn {
+.brand-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.hud-collapse-btn {
+  width: 22px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  color: var(--text-subtle);
+  opacity: 0.65;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.hud-collapse-btn:hover {
+  opacity: 1;
+  color: var(--text-main);
+  background: var(--bg-card-alt);
+}
+
+.nav-actions-pill {
+  padding: 0 4px;
+  gap: 4px;
+}
+
+.pill-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-card-alt);
+  color: var(--text-main);
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.15s ease;
+}
+
+.pill-icon-btn:hover {
+  border-color: var(--border-focus);
+  color: var(--border-focus);
+  transform: scale(1.06);
+}
+
+.pill-icon-btn.highlight-btn {
   background: var(--accent-blue-bg);
   border-color: var(--accent-blue-border);
   color: var(--accent-blue);
 }
 
-.tool-btn.highlight-btn:hover {
+.pill-icon-btn.highlight-btn:hover {
   background: var(--accent-blue);
+  border-color: var(--accent-blue);
   color: #ffffff;
 }
 
-.tool-btn.menu-toggle-btn.active {
-  background: var(--bg-card-alt);
+.pill-icon-btn.menu-toggle-btn.active {
+  background: var(--accent-blue-bg);
   color: var(--accent-blue);
   border-color: var(--border-focus);
 }
 
+header.deck-nav.is-collapsed .nav-brand-pill {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+  opacity: 0.55;
+}
+
+header.deck-nav.is-collapsed .nav-brand-pill:hover {
+  opacity: 1;
+}
+
+header.deck-nav.is-collapsed .brand-home-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  justify-content: center;
+}
+
+header.deck-nav.is-collapsed .brand-title,
+header.deck-nav.is-collapsed .hud-collapse-btn {
+  display: none;
+}
+
+header.deck-nav.is-collapsed .nav-actions-pill {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.95);
+  pointer-events: none;
+}
 
 .tool-btn {
   background: var(--bg-card);
@@ -110,7 +212,8 @@ header.deck-nav {
   align-items: stretch;
   justify-content: center;
   width: 100%;
-  height: calc(100vh - 56px);
+  height: 100vh;
+  height: 100dvh;
 }
 
 .slide-page {
@@ -120,7 +223,7 @@ header.deck-nav {
   width: 100%;
   height: 100%;
   overflow-y: auto;
-  padding: calc(24px * var(--zoom-factor)) calc(36px * var(--zoom-factor)) 110px calc(36px * var(--zoom-factor));
+  padding: calc(64px * var(--zoom-factor)) calc(36px * var(--zoom-factor)) 110px calc(36px * var(--zoom-factor));
   display: none;
   opacity: 0;
   transform: translateY(8px);
@@ -336,6 +439,12 @@ footer.deck-controls-floating {
 footer.deck-controls-floating:hover {
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.12);
   border-color: var(--border-focus);
+}
+
+footer.deck-controls-floating.is-collapsed {
+  opacity: 0;
+  transform: translateX(-50%) translateY(16px) scale(0.95);
+  pointer-events: none;
 }
 
 .floating-nav-btn {
@@ -1028,47 +1137,17 @@ footer.deck-controls-floating:hover {
    ============================================================ */
 @media (max-width: 768px) {
   header.deck-nav {
-    height: 52px;
-    padding: 0 12px;
-    gap: 8px;
-  }
-
-  .brand-section {
-    gap: 8px;
-    font-size: 14px;
-    min-width: 0;
-    flex: 1;
-  }
-
-  .brand-title {
-    font-size: 14px;
-  }
-
-  .header-tools {
-    gap: 6px;
-  }
-
-  .tool-btn {
-    padding: 0;
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 15px;
-  }
-
-  .tool-btn .btn-label {
-    display: none;
+    left: 12px;
+    right: 12px;
   }
 
   .deck-viewport {
-    height: calc(100vh - 52px);
+    height: 100vh;
+    height: 100dvh;
   }
 
   .slide-page {
-    padding: 16px 14px calc(76px + env(safe-area-inset-bottom, 16px)) 14px;
+    padding: calc(58px + env(safe-area-inset-top, 0px)) 14px calc(76px + env(safe-area-inset-bottom, 16px)) 14px;
   }
 
   .slide-inner {
@@ -1194,10 +1273,6 @@ footer.deck-controls-floating:hover {
 
 
 @media (max-width: 480px) {
-  .brand-title {
-    font-size: 13px;
-  }
-
   .share-stats-grid {
     padding: 10px 12px;
   }

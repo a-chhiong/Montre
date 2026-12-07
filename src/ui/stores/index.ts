@@ -5,3 +5,4 @@ export * from './zoom';
 export * from './lightbox';
 export * from './fullscreen';
 export * from './share';
+export * from './hud';

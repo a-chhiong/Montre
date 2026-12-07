@@ -3,6 +3,7 @@ import { nextSlide, prevSlide, setCurrentSlideIndex } from '../stores/navigation
 import { toggleThemeMode } from '../stores/theme';
 import { cycleProjectorZoom } from '../stores/zoom';
 import { toggleFullscreen } from '../stores/fullscreen';
+import { toggleHudCollapsed } from '../stores/hud';
 import { $lightboxState, closeLightbox } from '../stores/lightbox';
 import { $activeDeck } from '../stores/deck';
 
@@ -11,8 +12,8 @@ export class KeyboardController implements ReactiveController {
 
   constructor(host: ReactiveControllerHost) {
     this.host = host;
-    this.host.addController(this);
     this.handleKeyDown = this.handleKeyDown.bind(this);
+    this.host.addController(this);
   }
 
   hostConnected(): void {
@@ -83,6 +84,14 @@ export class KeyboardController implements ReactiveController {
       case 'Z':
         e.preventDefault();
         cycleProjectorZoom();
+        break;
+
+      case 'h':
+      case 'H':
+        if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          toggleHudCollapsed();
+        }
         break;
 
       default:
