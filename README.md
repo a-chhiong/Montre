@@ -36,30 +36,43 @@ Montre strictly adheres to **Clean Architecture** principles with inward depende
 
 ```mermaid
 flowchart TB
-    subgraph UI_Layer ["1. UI & Viewport Layer (Lit 3.x + Shadow DOM + Web Components)"]
-        App["<montre-app><br/>Shell Root"]
-        TopNav["<montre-top-nav><br/>Header Bar + Right Drawer"]
-        Viewport["<montre-viewport><br/>Zero-Crop Stage"]
-        Slide["<montre-slide><br/>On-Demand Slide"]
-        Pill["<montre-floating-pill><br/>Bottom Progress Pill"]
-        Lightbox["<montre-svg-lightbox><br/>Frosted Modal Inspector"]
-        ShareModal["<montre-share-modal><br/>Offline #data/ URL Generator"]
-        Controllers["Lit ReactiveControllers<br/>ShareController • TouchSwipeController • LightboxGesturesController"]
+    subgraph UI_Layer ["1. UI & Viewport Layer (Lit 3.x Web Components + Nanostores)"]
+        App["<b>montre-app</b> + router.ts<br/>Shell Root & Hash Sync"]
+        TopNav["<b>montre-top-nav</b><br/>Header Bar & Right Drawer"]
+        Viewport["<b>montre-viewport</b><br/>Zero-Crop Stage"]
+        Pill["<b>montre-floating-pill</b><br/>Bottom Progress Pill"]
+        ShareModal["<b>montre-share-modal</b><br/>Offline #data/ Share"]
+        Slide["<b>montre-slide</b><br/>Mermaid & PlantUML"]
+        Lightbox["<b>montre-svg-lightbox</b><br/>Frosted Vector Inspector"]
+        Stores["<b>Nanostores Reactive State</b><br/>$activeDeck • $currentSlideIndex<br/>$themeMode • $projectorZoom • $lightboxState"]
+        Controllers["<b>Lit ReactiveControllers</b><br/>Keyboard • TouchSwipe • Share<br/>DiagramRender • Gestures • Scale"]
     end
 
-    subgraph Domain_Layer ["2. Pure Domain Layer (Pure TS — Zero DOM & Zero I/O)"]
-        Models["Domain Models & Value Objects<br/>SlideDeck • SlideNode • ThemeConfig • ZoomLevel • LightboxTransform"]
-        UseCases["Pure Domain Use-Cases<br/>compressDeck() • decompressDeck() • parseDeck()<br/>navigateSlide() • switchTheme() • cycleZoom() • transformLightbox()"]
+    subgraph Data_Layer ["2. Data Layer (Repositories & Multi-Source Adapters)"]
+        Repo["<b>ISlideRepository & SlideRepository</b><br/>Unified Facade & Session Persistence"]
+        InputSources["<b>Deck Sources</b><br/>HashDataSource (#data/) • RemoteUrlSource (?url=)<br/>FileDropSource (Picker / Drop) • EmbeddedSlideSource"]
+        LocalCache["<b>Session Cache</b><br/>LocalStorageSource<br/>Theme • Zoom • Slide • Cached Deck"]
     end
 
-    subgraph Data_Layer ["3. Data Layer (Repositories & Multi-Source Adapters)"]
-        Repo["ISlideRepository Contract & Facade"]
-        Sources["Data Sources<br/>• HashDataSource (#data/ payload)<br/>• Native File Picker (0ms)<br/>• Drag & Drop Overlay<br/>• Remote ?url= HTTP Fetch<br/>• LocalStorage Cache"]
+    subgraph Domain_Layer ["3. Pure Domain Layer (Zero DOM & Zero I/O)"]
+        DeckUC["<b>Deck Use-Cases</b><br/>parseDeck() • compressDeck()<br/>decompressDeck()"]
+        PresenterUC["<b>Presenter Use-Cases</b><br/>navigateSlide() • switchTheme()<br/>cycleZoom() • transformLightbox()"]
+        Models["<b>Domain Models & Value Objects</b><br/>SlideDeck • SlideNode • SlideDirective<br/>ThemeConfig • ZoomLevel • LightboxTransform"]
     end
 
-    UI_Layer -->|"Observe & Dispatch"| Domain_Layer
-    UI_Layer -->|"Load & Persist"| Data_Layer
-    Domain_Layer -->|"Contracts & Entities"| Data_Layer
+    App --> TopNav & Viewport & Pill & Controllers
+    TopNav --> ShareModal
+    Viewport --> Slide --> Lightbox
+    TopNav & Pill & ShareModal & Lightbox --> Stores
+    Controllers --> Stores
+
+    Stores -->|"Load & Persist"| Repo
+    Repo --> InputSources & LocalCache
+    InputSources -->|"Parse & Decompress"| DeckUC
+    LocalCache -->|"Theme & Zoom Types"| Models
+    Controllers -->|"Dispatch Use-Cases"| PresenterUC
+    Controllers -.->|"compressDeck()"| DeckUC
+    DeckUC & PresenterUC --> Models
 ```
 
 ---
