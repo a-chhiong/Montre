@@ -3,7 +3,7 @@
 > *100% Client-Side Pure Web Architecture • Zero-Backend Offline Sharing (#data/blah) • Zero-Crop Responsive Stage • Dual Vector Engines (Mermaid + Pure In-Browser PlantUML)*
 
 [![CI/CD & Deploy to GitHub Pages](https://github.com/a-chhiong/Montre/actions/workflows/deploy.yml/badge.svg)](https://github.com/a-chhiong/Montre/actions/workflows/deploy.yml)
-[![Version: v1.0.0](https://img.shields.io/badge/version-v1.0.0-emerald.svg)](./web/package.json)
+[![Version: v1.0.0](https://img.shields.io/badge/version-v1.0.0-emerald.svg)](./package.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 ---
@@ -80,6 +80,43 @@ flowchart TB
 
 ---
 
+## 📂 Repository Structure
+
+```text
+Montre/
+├── .github/workflows/
+│   └── deploy.yml                             # Automated GitHub Pages CI/CD pipeline
+├── public/
+│   ├── favicon.svg                            # Montre brand SVG icon
+│   └── template.md                            # Bundled default showcase presentation deck
+├── src/
+│   ├── index.ts                               # App entry, stylesheet imports & component bootstrap
+│   ├── router.ts                              # Hash routing (#slide-N / #data/<payload>) & query sync
+│   ├── types.d.ts                             # TypeScript ambient module declarations (@plantuml/core)
+│   ├── data/
+│   │   ├── slide-repository.ts                # Multi-source ISlideRepository facade
+│   │   ├── contracts/                         # Repository & session state interfaces
+│   │   └── sources/                           # Hash, URL, file drop, localStorage & embedded loaders
+│   ├── domain/
+│   │   ├── models/                            # SlideDeck, SlideNode, ThemeConfig, ZoomLevel & Lightbox types
+│   │   └── use-cases/                         # Pure TS parse, DEFLATE compress/decompress, nav & zoom logic
+│   └── ui/
+│       ├── components/                        # Lit 3 Web Components (app, top-nav, viewport, slide, pill, lightbox, share)
+│       ├── controllers/                       # Lit ReactiveControllers (keyboard, gestures, swipe, diagrams, share)
+│       ├── stores/                            # Nanostores reactive state atoms
+│       └── styles/                            # Design tokens, typography, layout & GitHub alert callout CSS
+├── tests/
+│   ├── router.test.ts                         # Hash & #data/ routing unit tests
+│   └── domain/                                # Pure domain unit tests (parse, compress, use-cases)
+├── index.html                                 # HTML entry & iOS standalone web-app metadata
+├── package.json                               # Dependencies, engines & Vite/Vitest scripts
+├── tsconfig.json                              # TypeScript compiler configuration
+├── vite.config.ts                             # Relative base (./), Terser minification & build output
+└── LICENSE                                    # MIT License
+```
+
+---
+
 ## 🛠️ Quick Start & Local Development
 
 ### Prerequisites
@@ -88,30 +125,31 @@ flowchart TB
 
 ### Setup & Run
 ```bash
-# Navigate to web application directory
-cd web
-
 # Install dependencies
 npm install
 
 # Run pure TypeScript domain and router unit tests (27 tests)
 npm run test
 
-# Start local development server (with HMR)
+# Start local development server (with HMR at http://localhost:3000)
 npm run dev
 
-# Build production static bundle
+# Build production static bundle into dist/
 npm run build
+
+# Preview the production build locally
+npm run preview
 ```
 
 ---
 
 ## 🚀 Automated CI/CD & Deployment
 
-This repository includes a GitHub Actions workflow (`.github/workflows/deploy.yml`) that automatically:
-1. Installs dependencies and runs Vitest unit tests.
-2. Compiles TypeScript and builds the optimized production static bundle.
-3. Deploys directly to **GitHub Pages** on every push to the `main` branch.
+This repository includes a GitHub Actions workflow ([`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml)) that automatically:
+1. Checks out the repository and sets up **Node.js 24** with npm caching on pushes and pull requests to `main` (or manual `workflow_dispatch`).
+2. Installs dependencies and runs the **Vitest** unit test suite (`npm run test`).
+3. Compiles TypeScript (`tsc`) and builds the optimized production static bundle (`npm run build`).
+4. Uploads `./dist` and deploys directly to **GitHub Pages** on pushes to `main`.
 
 ---
 

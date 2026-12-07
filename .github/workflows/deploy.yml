@@ -32,25 +32,22 @@ jobs:
         with:
           node-version: 24
           cache: 'npm'
-          cache-dependency-path: 'web/package.json'
+          cache-dependency-path: 'package-lock.json'
 
       - name: Install Dependencies
-        working-directory: ./web
         run: npm install
 
       - name: Run Domain Unit Tests (Vitest)
-        working-directory: ./web
         run: npm run test
 
       - name: Build Production Static Bundle
-        working-directory: ./web
         run: npm run build
 
       - name: Upload GitHub Pages Artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: web/dist
+          path: dist
 
   deploy:
     environment:
